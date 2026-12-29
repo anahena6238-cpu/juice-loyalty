@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كارت الولاء - قصب الدسوقي </title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%);
+      margin: 0;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app {
+      background: #ffffff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 25px rgba(180, 83, 9, 0.12);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .header h2 {
+      margin: 0;
+      color: #c2410c;
+      font-size: 22px;
+    }
+    .header small {
+      color: #78716c;
+      font-size: 13px;
+    }
+    .settings-toggle {
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+      font-family: inherit;
+    }
+    .settings-box {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+    }
+    .stat strong {
+      display: block;
+      font-size: 18px;
+      margin-top: 3px;
+      color: #0f172a;
+    }
+    .stat.orange { background: #fff7ed; color: #9a3412; }
+    .stat.orange strong { color: #ea580c; }
+    .stat.green { background: #ecfdf5; color: #065f46; }
+    .stat.green strong { color: #059669; }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #334155;
+      margin: 12px 0 6px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    input {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    input:focus { border-color: #ea580c; }
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      color: white;
+    }
+    .btn-primary { background: #ea580c; }
+    .btn-backup {
+      background: #0f766e;
+      font-size: 13px;
+      padding: 9px;
+      margin-top: 6px;
+    }
+    .search-box {
+      margin-top: 14px;
+    }
+    .customer-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+    }
+    .customer-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .customer-card.ready {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .cust-name {
+      font-weight: bold;
+      font-size: 16px;
+      color: #0f172a;
+    }
+    .cust-phone {
+      font-size: 12px;
+      color: #64748b;
+      direction: ltr;
+      text-align: right;
+    }
+    .badge {
+      background: #10b981;
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 20px;
+    }
+    .stamps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .stamp {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px dashed #fdba74;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .stamp.filled {
+      background: #ffedd5;
+      border: 2px solid #ea580c;
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .act-btn {
+      flex: 1;
+      min-width: 70px;
+      padding: 8px 6px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      color: white;
+    }
+    .act-plus { background: #ea580c; }
+    .act-redeem { background: #059669; }
+    .act-wa { background: #16a34a; }
+    .act-minus { background: #cbd5e1; color: #334155; flex: 0 0 40px; min-width: 40px; }
+    .act-del { background: #fee2e2; color: #b91c1c; flex: 0 0 48px; min-width: 48px; font-size: 12px; }
+    .empty {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 14px;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <h2 id="shopTitle">🥭 عصير قصب الدسوقي </h2>
+    <small id="offerText">اشترِ 9 عصائر واحصل على الـ 10 مجانًا!</small><br>
+    <button class="settings-toggle" onclick="toggleSettings()">⚙️ تعديل اسم المحل وعدد الأكواب</button>
+  </div>
+
+  <div class="settings-box" id="settingsBox">
+    <input type="text" id="settingShopName" placeholder="اسم المحل (مثال: عصائر السعادة)">
+    <input type="number" id="settingTarget" min="2" max="20" placeholder="عدد الأكواب للحصول على المجاني (مثال: 5)">
+    <button class="btn btn-primary" onclick="saveSettings()">حفظ الإعدادات</button>
+  </div>
+
+  <div class="summary">
+    <div class="stat orange">عدد الزبائن<strong id="statCustomers">0</strong></div>
+    <div class="stat green">مجاني جاهز<strong id="statReady">0</strong></div>
+    <div class="stat">إجمالي المباع<strong id="statTotalCups">0</strong></div>
+  </div>
+
+  <div class="section-title">➕ تسجيل زبون جديد</div>
+  <div class="row-2">
+    <input type="text" id="custName" placeholder="اسم الزبون">
+    <input type="tel" id="custPhone" placeholder="رقم الواتساب (01...)">
+  </div>
+  <button class="btn btn-primary" onclick="addCustomer()">إضافة زبون (+1 كوب أول مرة)</button>
+  <button class="btn btn-backup" onclick="exportBackup()">💾 حفظ نسخة احتياطية للزبائن (Excel)</button>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" oninput="render()" placeholder="🔍 ابحث باسم الزبون أو رقم الموبايل...">
+  </div>
+
+  <ul class="customer-list" id="customerList"></ul>
+</div>
+
+<script>
+  const DATA_KEY = "juice_loyalty_customers_v1";
+  const SETTINGS_KEY = "juice_loyalty_settings_v1";
+
+  let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {
+    shopName: "محل العصائر الفريش",
+    target: 5
+  };
+  let customers = JSON.parse(localStorage.getItem(DATA_KEY)) || [];
+
+  function saveAll() {
+    localStorage.setItem(DATA_KEY, JSON.stringify(customers));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function toggleSettings() {
+    const box = document.getElementById("settingsBox");
+    const isOpen = box.style.display === "block";
+    box.style.display = isOpen ? "none" : "block";
+    if (!isOpen) {
+      document.getElementById("settingShopName").value = settings.shopName;
+      document.getElementById("settingTarget").value = settings.target;
+    }
+  }
+
+  function saveSettings() {
+    const name = document.getElementById("settingShopName").value.trim();
+    const target = Number(document.getElementById("settingTarget").value);
+    if (name) settings.shopName = name;
+    if (target >= 2 && target <= 20) settings.target = target;
+    saveAll();
+    document.getElementById("settingsBox").style.display = "none";
+    render();
+  }
+
+  function formatEgyptWhatsApp(phone) {
+    let clean = phone.replace(/[^\d]/g, "");
+    if (clean.startsWith("01") && clean.length === 11) return "20" + clean.slice(1);
+    if (clean.startsWith("00")) return clean.slice(2);
+    return clean;
+  }
+
+  function addCustomer() {
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    if (!name) {
+      alert("من فضلك اكتب اسم الزبون");
+      return;
+    }
+    customers.unshift({
+      id: Date.now(),
+      name,
+      phone,
+      stamps: 1,
+      totalBought: 1,
+      freeRedeemed: 0
+    });
+    saveAll();
+    document.getElementById("custName").value = "";
+    document.getElementById("custPhone").value = "";
+    render();
+  }
+
+  function addCup(id) {
+    const c = customers.find(x => x.id === id);
+    if (!c) return;
+    c.stamps += 1;
+    c.totalBought += 1;
+    saveAll();
+    render();
+  }
+
+  function removeCup(id) {
+    const c = customers.find(x => x.id === id);
+    if (!c || c.stamps <= 0) return;
+    c.stamps -= 1;
+    if (c.totalBought > 0) c.totalBought -= 1;
+    saveAll();
+    render();
+  }
+
+  function redeemFree(id) {
+    const c = customers.find(x => x.id === id);
+    if (!c) return;
+    if (!confirm(`تأكيد تسليم الكوب المجاني لـ "${c.name}" وتصفير البطاقة؟`)) return;
+    c.stamps = Math.max(0, c.stamps - settings.target);
+    c.freeRedeemed = (c.freeRedeemed || 0) + 1;
+    saveAll();
+    render();
+  }
+
+  function deleteCustomer(id) {
+    const c = customers.find(x => x.id === id);
+    if (!c) return;
+    if (!confirm(`هل أنت متأكد من حذف الزبون "${c.name}"؟`)) return;
+    customers = customers.filter(x => x.id !== id);
+    saveAll();
+    render();
+  }
+
+  function sendWhatsApp(id) {
+    const c = customers.find(x => x.id === id);
+    if (!c) return;
+    const target = settings.target;
+    let msg = "";
+    if (c.stamps >= target) {
+      msg = `أهلاً بك يا ${c.name} في ${settings.shopName}! 🥭🎉\nمبروك! أكملت ${target} أكواب في كارت الولاء الخاص بك، ولك الآن *كوب عصير مجاني* ينتظرك في زيارتك القادمة! 😋`;
+    } else {
+      const left = target - c.stamps;
+      msg = `أهلاً بك يا ${c.name} في ${settings.shopName}! 🥭✨\nرصيدك الحالي في كارت الولاء: *${c.stamps} من ${target}*\nفاضلك *${left}* ${left === 1 ? "كوب واحد" : "أكواب"} بس وتاخد كوبك الجاي *مجانًا*! مستنينك دايمًا 💛`;
+    }
+
+    if (c.phone) {
+      const waNum = formatEgyptWhatsApp(c.phone);
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank");
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+  }
+
+  function exportBackup() {
+    if (customers.length === 0) {
+      alert("لا يوجد زبائن مسجلون بعد");
+      return;
+    }
+    let csv = "الاسم,رقم الواتساب,الأختام الحالية,إجمالي الأكواب المشتراة,مرات الحصول على مجاني\n";
+    customers.forEach(c => {
+      const safeName = `"${String(c.name).replace(/"/g, '""')}"`;
+      csv += `${safeName},${c.phone},${c.stamps},${c.totalBought},${c.freeRedeemed || 0}\n`;
+    });
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `زبائن-كارت-الولاء.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function render() {
+    document.getElementById("shopTitle").innerText = "🥭 " + settings.shopName;
+    document.getElementById("offerText").innerText = `اشترِ ${settings.target} عصائر واحصل على الـ ${settings.target + 1} مجانًا!`;
+
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const filtered = customers.filter(c =>
+      c.name.toLowerCase().includes(query) || (c.phone && c.phone.includes(query))
+    );
+
+    const readyCount = customers.filter(c => c.stamps >= settings.target).length;
+    const totalCups = customers.reduce((sum, c) => sum + (c.totalBought || 0), 0);
+
+    document.getElementById("statCustomers").innerText = customers.length;
+    document.getElementById("statReady").innerText = readyCount;
+    document.getElementById("statTotalCups").innerText = totalCups;
+
+    const listEl = document.getElementById("customerList");
+    listEl.innerHTML = "";
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty">لا يوجد زبائن مطابقون للبحث — ابدأ بإضافة أول زبون!</div>`;
+      return;
+    }
+
+    filtered.forEach(c => {
+      const isReady = c.stamps >= settings.target;
+      let stampsHtml = "";
+      for (let i = 0; i < settings.target; i++) {
+        stampsHtml += `<div class="stamp ${i < c.stamps ? "filled" : ""}">${i < c.stamps ? "🥭" : ""}</div>`;
+      }
+
+      const li = document.createElement("li");
+      li.className = "customer-card" + (isReady ? " ready" : "");
+      li.innerHTML = `
+        <div class="card-top">
+          <div>
+            <div class="cust-name">${escapeHtml(c.name)}</div>
+            <div class="cust-phone">${c.phone ? escapeHtml(c.phone) : "بدون رقم"} • اشترى ${c.totalBought} كوب</div>
+          </div>
+          ${isReady ? `<span class="badge">🎉 مجاني جاهز!</span>` : `<span style="font-size:13px;font-weight:bold;color:#ea580c">${c.stamps} / ${settings.target}</span>`}
+        </div>
+        <div class="stamps">${stampsHtml}</div>
+        <div class="actions">
+          ${isReady
+            ? `<button class="act-btn act-redeem" onclick="redeemFree(${c.id})">🎁 تسليم المجاني</button>`
+            : `<button class="act-btn act-plus" onclick="addCup(${c.id})">+1 عصير</button>`
+          }
+          <button class="act-btn act-wa" onclick="sendWhatsApp(${c.id})">📲 واتساب</button>
+          <button class="act-btn act-minus" onclick="removeCup(${c.id})" title="تراجع">-1</button>
+          <button class="act-btn act-del" onclick="deleteCustomer(${c.id})">حذف</button>
+        </div>
+      `;
+      listEl.appendChild(li);
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>
